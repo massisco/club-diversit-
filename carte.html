@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carte Membre - Club Diversité Étrangère</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f0f2f5;padding:20px}
+  .container{max-width:600px;margin:0 auto}
+  .header{background:#0B2C4A;color:white;padding:20px;text-align:center;border-radius:15px 15px 0 0}
+  .header h1{font-size:20px}
+  .header p{font-size:13px;opacity:.9}
+  .form-box{background:white;padding:20px;border-radius:0 0 15px 15px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+  label{display:block;font-weight:bold;font-size:14px;margin:12px 0 5px}
+  input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fafafa}
+  button{width:100%;background:#F9A825;color:#0B2C4A;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;margin-top:18px;cursor:pointer}
+  .btn2{background:#0B2C4A;color:white}
+  /* LA CARTE */
+  #carteZone{display:none;margin-top:20px}
+  .carte{background:linear-gradient(135deg,#0B2C4A 0%,#123f66 60%,#F9A825 100%);color:white;border-radius:20px;padding:20px;position:relative;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+  .carte-top{display:flex;justify-content:space-between;align-items:center}
+  .carte-top small{font-size:11px;letter-spacing:1px;opacity:.9}
+  .carte-top b{font-size:13px}
+  .carte-mid{display:flex;gap:15px;align-items:center;margin-top:18px}
+  .photo{width:85px;height:85px;border-radius:50%;object-fit:cover;border:3px solid #F9A825;background:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;color:#0B2C4A;overflow:hidden;flex-shrink:0}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .infos h2{font-size:19px;line-height:1.2}
+  .infos p{font-size:13px;opacity:.95;margin-top:3px}
+  .badge-pays{display:inline-block;background:white;color:#0B2C4A;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-top:8px}
+  .carte-bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;border-top:1px solid rgba(255,255,255,.3);padding-top:12px}
+  .carte-bottom small{display:block;font-size:11px;opacity:.8}
+  .carte-bottom b{font-size:13px}
+  .num-membre{font-family:monospace;font-size:16px;font-weight:bold;letter-spacing:2px}
+  .qr{background:white;color:#0B2C4A;width:55px;height:55px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;text-align:center;line-height:1.1;padding:5px}
+  .president-sign{text-align:right;font-size:11px;margin-top:10px;opacity:.9}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🌍 Carte de Membre Numérique</h1>
+    <p>Club Diversité Étrangère - La Salle Douala</p>
+  </div>
+  <div class="form-box">
+    <label>Photo (optionnel)</label>
+    <input type="file" id="photoInput" accept="image/*">
+    <label>Nom *</label>
+    <input type="text" id="nom" placeholder="Ex: Massi">
+    <label>Prénom *</label>
+    <input type="text" id="prenom" placeholder="Ex: Gombo">
+    <label>Filière *</label>
+    <select id="filiere">
+      <option>Automatisme</option><option>Électrotechnique</option><option>Informatique</option><option>Génie Civil</option><option>Génie Mécanique</option><option>Maintenance Industrielle</option><option>Autre</option>
+    </select>
+    <label>Niveau *</label>
+    <select id="niveau"><option>Licence 1</option><option>Licence 2</option><option>Licence 3</option><option>Master 1</option><option>Master 2</option></select>
+    <label>Nationalité *</label>
+    <select id="nationalite"><option>Tchad</option><option>Cameroun</option><option>Congo</option><option>RCA</option><option>Guinée</option><option>Côte d'Ivoire</option><option>Sénégal</option><option>Mali</option><option>Niger</option><option>Autre</option></select>
+    <button onclick="generer()">GÉNÉRER MA CARTE 🎫</button>
+
+    <div id="carteZone">
+      <div class="carte" id="carte">
+        <div class="carte-top">
+          <div><small>CLUB DIVERSITÉ ÉTRANGÈRE</small><br><b>LA SALLE - DOUALA</b></div>
+          <div style="text-align:right"><small>CARTE MEMBRE</small><br><b>2026 - 2027</b></div>
+        </div>
+        <div class="carte-mid">
+          <div class="photo" id="photoBox">🌍</div>
+          <div class="infos">
+            <h2 id="cNom">Gombo Massi</h2>
+            <p id="cFiliere">Automatisme - Licence 3</p>
+            <div class="badge-pays" id="cPays">🇹🇩 TCHAD</div>
+          </div>
+        </div>
+        <div class="carte-bottom">
+          <div>
+            <small>N° MEMBRE</small>
+            <div class="num-membre" id="cNumero">CDE-0001</div>
+            <small style="margin-top:6px">Président : Gombo Massi</small>
+          </div>
+          <div class="qr">SCAN<br>MOI<br>✅</div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#666;margin:12px 0">Fais une capture d'écran de ta carte pour la garder !</p>
+      <button class="btn2" onclick="envoyerWhatsApp()">ENVOYER MA CARTE AU PRÉSIDENT SUR WHATSAPP ✅</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let photoURL = "";
+document.getElementById('photoInput').addEventListener('change', function(e){
+  let file = e.target.files[0];
+  if(file){ photoURL = URL.createObjectURL(file); }
+});
+let compteur = parseInt(localStorage.getItem('compteur_club') || '0') + 1;
+
+function generer(){
+  let nom = document.getElementById('nom').value.trim();
+  let prenom = document.getElementById('prenom').value.trim();
+  let filiere = document.getElementById('filiere').value;
+  let niveau = document.getElementById('niveau').value;
+  let nationalite = document.getElementById('nationalite').value;
+  if(!nom || !prenom){ alert('Mets ton nom et prénom !'); return; }
+  
+  document.getElementById('cNom').textContent = prenom + ' ' + nom;
+  document.getElementById('cFiliere').textContent = filiere + ' - ' + niveau;
+  document.getElementById('cPays').textContent = nationalite.toUpperCase();
+  
+  // Numéro de membre automatique
+  let numero = "CDE-" + String(compteur).padStart(4,'0');
+  document.getElementById('cNumero').textContent = numero;
+  localStorage.setItem('compteur_club', compteur);
+  
+  if(photoURL){
+    document.getElementById('photoBox').innerHTML = '<img src="'+photoURL+'">';
+  }
+  document.getElementById('carteZone').style.display = 'block';
+  document.getElementById('carteZone').scrollIntoView({behavior:'smooth'});
+}
+
+function envoyerWhatsApp(){
+  let nom = document.getElementById('nom').value.trim();
+  let prenom = document.getElementById('prenom').value.trim();
+  let filiere = document.getElementById('filiere').value;
+  let niveau = document.getElementById('niveau').value;
+  let nationalite = document.getElementById('nationalite').value;
+  let numero = document.getElementById('cNumero').textContent;
+  let tonNumero = "237688892755";
+  let message = "Bonjour Président, voici ma carte membre %0A%0A" +
+    "Nom: " + nom + "%0A" +
+    "Prénom: " + prenom + "%0A" +
+    "Filière: " + filiere + "%0A" +
+    "Niveau: " + niveau + "%0A" +
+    "Nationalité: " + nationalite + "%0A" +
+    "N° Membre: " + numero + "%0A" +
+    "Je veux ma carte de membre du Club Diversité !";
+  window.open("https://wa.me/" + tonNumero + "?text=" + message, "_blank");
+}
+</script>
+</body>
+</html>
