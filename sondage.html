@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sondages - Club Diversité Étrangère</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f0f2f5;padding:20px}
+.container{max-width:600px;margin:0 auto}
+.header{background:#0B2C4A;color:white;padding:20px;text-align:center;border-radius:15px 15px 0 0}
+.header h1{font-size:20px}
+.header p{font-size:13px;opacity:.9}
+.tabs{display:flex;background:white}
+.tab{flex:1;padding:14px;text-align:center;font-weight:bold;cursor:pointer;border-bottom:3px solid #eee}
+.tab.active{border-color:#F9A825;color:#0B2C4A}
+.box{background:white;padding:20px;border-radius:0 0 15px 15px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+label{display:block;font-weight:bold;font-size:14px;margin:12px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fafafa}
+textarea{min-height:70px}
+button{width:100%;background:#0B2C4A;color:white;padding:14px;border:none;border-radius:10px;font-weight:bold;font-size:15px;margin-top:14px;cursor:pointer}
+.btn-yellow{background:#F9A825;color:#0B2C4A}
+.btn-red{background:#ff4444;color:white;padding:8px;font-size:13px;margin-top:10px}
+.sondage-card{background:white;margin-top:15px;padding:18px;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.sondage-card h3{font-size:17px;margin-bottom:4px}
+.sondage-card small{color:#888;font-size:12px}
+.opt{border:2px solid #eee;padding:12px;border-radius:12px;margin-top:10px;cursor:pointer}
+.opt b{font-size:15px}
+.opt p{font-size:13px;color:#666;margin-top:2px}
+.bar{background:#eee;height:8px;border-radius:10px;margin-top:8px;overflow:hidden}
+.bar div{height:100%;background:#F9A825;width:0%;transition:.5s}
+.pourcent{font-size:12px;color:#0B2C4A;font-weight:bold;margin-top:4px}
+.empty{text-align:center;color:#888;padding:30px 10px}
+.badge{background:#e8f0fe;color:#0B2C4A;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header"><h1>📊 Sondages du Club</h1><p>Club Diversité Étrangère - Président : Gombo Massi</p></div>
+
+<div class="tabs">
+<div class="tab active" id="tabVoter" onclick="showTab('voter')">🗳️ VOTER</div>
+<div class="tab" id="tabAdmin" onclick="showTab('admin')">👑 CRÉER (Président)</div>
+</div>
+
+<!-- PARTIE VOTER -->
+<div id="partieVoter">
+<div class="box" style="border-radius:0 0 15px 15px">
+<label>Ton Nom *</label>
+<input type="text" id="nomVotant" placeholder="Ex: Gombo Massi">
+<label>Ton Pays</label>
+<input type="text" id="paysVotant" placeholder="Ex: Tchad">
+</div>
+<div id="listeSondages"></div>
+</div>
+
+<!-- PARTIE PRESIDENT -->
+<div id="partieAdmin" style="display:none">
+<div class="box">
+<h3 style="font-size:17px">Créer un nouveau sondage</h3>
+<p style="font-size:13px;color:#666;margin-top:5px">Tu écris la question, tu mets les choix, tu cliques sur Publier. Tout le monde va voir ton sondage.</p>
+<label>Ta question *</label>
+<textarea id="qQuestion" placeholder="Ex: On fait la Journée Culturelle quand ?"></textarea>
+<label>Option 1 *</label>
+<input type="text" id="o1" placeholder="Ex: Samedi prochain">
+<label>Option 2 *</label>
+<input type="text" id="o2" placeholder="Ex: Dans 2 semaines">
+<label>Option 3</label>
+<input type="text" id="o3" placeholder="Ex: Le mois prochain (optionnel)">
+<label>Option 4</label>
+<input type="text" id="o4" placeholder="Ex: On annule (optionnel)">
+<button class="btn-yellow" onclick="creerSondage()">PUBLIER LE SONDAGE 📢</button>
+<p style="font-size:12px;color:#888;text-align:center;margin-top:10px">Seul le Président doit aller dans cet onglet.</p>
+</div>
+<div id="mesSondagesAdmin"></div>
+</div>
+
+</div>
+
+<script>
+let sondages = JSON.parse(localStorage.getItem('sondages_club') || '[]');
+
+function showTab(mode){
+  document.getElementById('tabVoter').classList.toggle('active', mode==='voter');
+  document.getElementById('tabAdmin').classList.toggle('active', mode==='admin');
+  document.getElementById('partieVoter').style.display = mode==='voter' ? 'block' : 'none';
+  document.getElementById('partieAdmin').style.display = mode==='admin' ? 'block' : 'none';
+  afficher();
+}
+
+function creerSondage(){
+  let q = document.getElementById('qQuestion').value.trim();
+  let o1 = document.getElementById('o1').value.trim();
+  let o2 = document.getElementById('o2').value.trim();
+  let o3 = document.getElementById('o3').value.trim();
+  let o4 = document.getElementById('o4').value.trim();
+  if(!q || !o1 || !o2){ alert('Mets au moins la question + 2 options !'); return; }
+  let options = [o1,o2];
+  if(o3) options.push(o3);
+  if(o4) options.push(o4);
+  let nouveau = {
+    id: Date.now(),
+    question: q,
+    options: options,
+    votes: options.map(()=>0),
+    date: new Date().toLocaleDateString('fr-FR')
+  };
+  sondages.unshift(nouveau);
+  localStorage.setItem('sondages_club', JSON.stringify(sondages));
+  document.getElementById('qQuestion').value='';
+  document.getElementById('o1').value='';
+  document.getElementById('o2').value='';
+  document.getElementById('o3').value='';
+  document.getElementById('o4').value='';
+  alert('Sondage publié ! Les membres peuvent voter maintenant.');
+  showTab('voter');
+}
+
+function voter(id, indexOption){
+  let nom = document.getElementById('nomVotant').value.trim();
+  if(!nom){ alert('Mets ton nom d\'abord pour voter !'); document.getElementById('nomVotant').focus(); return; }
+  let s = sondages.find(x=>x.id===id);
+  if(!s) return;
+  // On vérifie si la personne a déjà voté pour ce sondage
+  let deja = localStorage.getItem('vote_'+id);
+  if(deja){ alert('Tu as déjà voté pour ce sondage !'); return; }
+  s.votes[indexOption]++;
+  localStorage.setItem('sondages_club', JSON.stringify(sondages));
+  localStorage.setItem('vote_'+id, 'oui');
+
+  // Envoie aussi au Président sur WhatsApp
+  let pays = document.getElementById('paysVotant').value.trim();
+  let message = "Bonjour Président, j'ai voté %0A%0A" + "Nom: " + nom + "%0A" + "Pays: " + pays + "%0A" + "Sondage: " + s.question + "%0A" + "Mon choix: " + s.options[indexOption];
+  window.open("https://wa.me/237688892755?text=" + message, "_blank");
+  afficher();
+}
+
+function supprimer(id){
+  if(!confirm('Tu veux supprimer ce sondage ?')) return;
+  sondages = sondages.filter(x=>x.id!==id);
+  localStorage.setItem('sondages_club', JSON.stringify(sondages));
+  afficher();
+}
+
+function afficher(){
+  let liste = document.getElementById('listeSondages');
+  let adminListe = document.getElementById('mesSondagesAdmin');
+  if(sondages.length===0){
+    liste.innerHTML = '<div class="sondage-card"><div class="empty">Aucun sondage pour le moment.<br>Président, crée le premier sondage dans l\'onglet 👑 CRÉER !</div></div>';
+    adminListe.innerHTML = '';
+    return;
+  }
+  let html = sondages.map(s=>{
+    let total = s.votes.reduce((a,b)=>a+b,0);
+    let optsHtml = s.options.map((opt,i)=>{
+      let pct = total===0 ? 0 : Math.round((s.votes[i]/total)*100);
+      return `<div class="opt" onclick="voter(${s.id},${i})"><b>${opt}</b><p>${s.votes[i]} vote(s) - Clique pour voter</p><div class="bar"><div style="width:${pct}%"></div></div><div class="pourcent">${pct}%</div></div>`;
+    }).join('');
+    return `<div class="sondage-card"><span class="badge">📊 SONDAGE • ${s.date}</span><h3 style="margin-top:8px">${s.question}</h3><small>${total} vote(s) au total</small>${optsHtml}</div>`;
+  }).join('');
+  liste.innerHTML = html;
+
+  // Pour le Président, liste avec bouton supprimer
+  adminListe.innerHTML = sondages.map(s=>`<div class="sondage-card"><h3>${s.question}</h3><small>${s.votes.reduce((a,b)=>a+b,0)} vote(s)</small><button class="btn-red" onclick="supprimer(${s.id})">Supprimer ce sondage 🗑️</button></div>`).join('');
+}
+afficher();
+</script>
+</body>
+</html>
