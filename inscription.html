@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club Diversité Étrangère - La Salle Douala</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+  body { background:#f0f2f5; padding:20px; }
+  .container { max-width:600px; margin:0 auto; }
+  .header { background:#0B2C4A; color:white; padding:25px 20px; text-align:center; border-radius:15px 15px 0 0; }
+  .header h1 { font-size:22px; margin-bottom:5px; }
+  .header p { font-size:14px; opacity:0.9; }
+  .header .president { margin-top:12px; background:#F9A825; color:#0B2C4A; display:inline-block; padding:6px 14px; border-radius:20px; font-weight:bold; font-size:13px; }
+  .form-box { background:white; padding:25px 20px; border-radius:0 0 15px 15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+  label { display:block; font-weight:bold; font-size:14px; margin:14px 0 6px; color:#333; }
+  input, select { width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:15px; background:#fafafa; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  button { width:100%; background:#0B2C4A; color:white; padding:14px; border:none; border-radius:10px; font-size:16px; font-weight:bold; margin-top:20px; cursor:pointer; }
+  .success { background:#d4edda; color:#155724; padding:12px; border-radius:10px; text-align:center; margin-top:15px; display:none; font-weight:bold; }
+  .list-box { background:white; margin-top:20px; padding:20px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+  .member { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #eee; }
+  .member b { font-size:15px; }
+  .member span { font-size:13px; color:#666; display:block; }
+  .badge { background:#e8f0fe; color:#0B2C4A; padding:5px 10px; border-radius:20px; font-size:12px; font-weight:bold; }
+  .empty { text-align:center; color:#888; padding:20px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🌍 Club Diversité Étrangère</h1>
+    <p>Centre Universitaire Technique La Salle - Douala</p>
+    <div class="president">FICHE D'INSCRIPTION'</div>
+  </div>
+
+  <div class="form-box">
+    <h2 style="font-size:18px;">Formulaire d'Inscription</h2>
+    <p style="font-size:13px; color:#666; margin-top:5px;">Remplis tous les champs pour rejoindre le club.</p>
+
+    <div class="row">
+      <div>
+        <label>Nom *</label>
+        <input type="text" id="nom" placeholder="Ex: Massi">
+      </div>
+      <div>
+        <label>Prénom *</label>
+        <input type="text" id="prenom" placeholder="Ex: Gombo">
+      </div>
+    </div>
+
+    <label>Filière *</label>
+    <select id="filiere">
+      <option value="">-- Choisis ta filière --</option>
+      <option>Automatisme</option>
+      <option>Électrotechnique</option>
+      <option>Informatique industrielle et automatisme</option>
+      <option>Génie Civil</option>
+      <option>Génie Mécanique</option>
+      <option>Maintenance Industrielle</option>
+      <option>Autre</option>
+    </select>
+
+    <label>Niveau *</label>
+    <select id="niveau">
+      <option value="">-- Choisis ton niveau --</option>
+      <option>Licence 1</option>
+      <option>Licence 2</option>
+      <option>Licence 3</option>
+      <option>Master 1</option>
+      <option>Master 2</option>
+    </select>
+
+    <label>Nationalité *</label>
+    <select id="nationalite">
+      <option value="">-- Choisis ta nationalité --</option>
+      <option>Tchad</option>
+      <option>Cameroun</option>
+      <option>Congo</option>
+      <option>RCA</option>
+      <option>Guinée</option>
+      <option>Côte d'Ivoire</option>
+      <option>Sénégal</option>
+      <option>Mali</option>
+      <option>Niger</option>
+      <option>Autre</option>
+    </select>
+
+    <label>Sexe *</label>
+    <select id="sexe">
+      <option value="">-- Choisis --</option>
+      <option>Masculin</option>
+      <option>Féminin</option>
+    </select>
+
+    <button onclick="inscrire()">S'INSCRIRE AU CLUB ✅</button>
+    <div class="success" id="success">✅ Merci ! Ton inscription va s'envoyer sur WhatsApp du Président !</div>
+  </div>
+
+  <div class="list-box">
+    <h2>👥 Membres Inscrits <span id="total">(0)</span></h2>
+    <div id="liste"><div class="empty">Aucun membre pour le moment.<br>Sois le premier à t'inscrire !</div></div>
+  </div>
+</div>
+
+<script>
+let membres = JSON.parse(localStorage.getItem('membres_club') || '[]');
+
+function afficher() {
+  let liste = document.getElementById('liste');
+  document.getElementById('total').textContent = '(' + membres.length + ')';
+  if(membres.length === 0) {
+    liste.innerHTML = '<div class="empty">Aucun membre pour le moment.<br>Sois le premier à t\'inscrire !</div>';
+    return;
+  }
+  liste.innerHTML = membres.map(m => `
+    <div class="member">
+      <div><b>${m.prenom} ${m.nom}</b><span>${m.filiere} - ${m.niveau} • ${m.nationalite}</span></div>
+      <div class="badge">${m.sexe}</div>
+    </div>
+  `).join('');
+}
+
+function inscrire() {
+  let nom = document.getElementById('nom').value.trim();
+  let prenom = document.getElementById('prenom').value.trim();
+  let filiere = document.getElementById('filiere').value;
+  let niveau = document.getElementById('niveau').value;
+  let nationalite = document.getElementById('nationalite').value;
+  let sexe = document.getElementById('sexe').value;
+
+  if(!nom || !prenom || !filiere || !niveau || !nationalite || !sexe) {
+    alert('Stp, remplis tous les champs !');
+    return;
+  }
+
+  // === METS TON NUMERO ICI, SANS + , SANS ESPACE ===
+  // Exemple Tchad : 23566000000
+  // Exemple Cameroun : 237690000000
+  let tonNumero = "23594454284";
+
+  let message = "Bonjour Président, je m'inscris au Club Diversité Étrangère %0A%0A" +
+    "Nom: " + nom + "%0A" +
+    "Prénom: " + prenom + "%0A" +
+    "Filière: " + filiere + "%0A" +
+    "Niveau: " + niveau + "%0A" +
+    "Nationalité: " + nationalite + "%0A" +
+    "Sexe: " + sexe;
+  window.open("https://wa.me/" + let ton numéro +"?text=" + message, "_blank");
+
+  membres.push({nom, prenom, filiere, niveau, nationalite, sexe});
+  localStorage.setItem('membres_club', JSON.stringify(membres));
+  document.getElementById('success').style.display = 'block';
+  document.getElementById('nom').value = '';
+  document.getElementById('prenom').value = '';
+  afficher();
+  setTimeout(()=>{ document.getElementById('success').style.display='none'; }, 3000);
+}
+
+afficher();
+</script>
+</body>
+</html>
